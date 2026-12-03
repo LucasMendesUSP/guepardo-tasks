@@ -57,6 +57,7 @@ export default function App() {
   const docRef = doc(db, "guepardo_data", "main_state");
   const isNetworkUpdate = useRef(false); // Flag para evitar loop infinito
   const hasLoadedFromCloud = useRef(false); // Trava que impede sobrescrever o Firebase antes de ler os dados salvos
+  const [cloudSyncTick, setCloudSyncTick] = useState(0); // Sincroniza o ciclo de renderização sem setTimeout
 
   // Listener para carregar dados da nuvem
   useEffect(() => {
