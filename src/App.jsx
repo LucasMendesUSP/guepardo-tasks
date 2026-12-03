@@ -707,6 +707,8 @@ export default function App() {
 
   const renderCalendar = () => {
     const daysCount = new Date(viewYear, viewMonth + 1, 0).getDate();
+    const firstDayOfWeek = new Date(viewYear, viewMonth, 1).getDay();
+    const emptyDays = Array.from({ length: firstDayOfWeek }, (_, i) => i);
     const daysInMonth = Array.from({ length: daysCount }, (_, i) => i + 1);
     const monthName = new Date(viewYear, viewMonth).toLocaleString('pt-BR', { month: 'long' });
     const formattedMonthYear = `${monthName.charAt(0).toUpperCase() + monthName.slice(1)} ${viewYear}`;
@@ -721,39 +723,8 @@ export default function App() {
               + Adicionar Evento
             </button>
           </div>
-          
-          <div className="grid grid-cols-7 gap-2 md:gap-4">
-            {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(d => (
-              <div key={d} className="text-center font-bold text-gray-400 uppercase text-[10px] md:text-xs tracking-widest">{d}</div>
-            ))}
-            {daysInMonth.map(day => {
-              const dateStr = `${viewYear}-${(viewMonth + 1).toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
-              const dayEvents = events.filter(e => e.date === dateStr);
-              const targetDate = new Date(viewYear, viewMonth, day);
-              const isToday = targetDate.getTime() === currentDate.getTime();
-              
-              return (
-                <div key={day} className={`min-h-[80px] md:min-h-[120px] bg-white border p-1 md:p-2 rounded flex flex-col shadow-sm transition-all hover:shadow-md ${isToday ? 'border-[#FF6B00] ring-1 ring-[#FF6B00]' : 'border-gray-200'}`}>
-                  <div 
-                    onClick={() => setEventDrawer({ isOpen: true, event: { id: Date.now(), title: 'Novo Evento', date: dateStr, type: 'Evento Normal', description: '', color: '#3a71ba' }})}
-                    className="cursor-pointer text-right text-xs md:text-sm font-bold mb-1 md:mb-2 p-1 rounded hover:bg-gray-50"
-                    style={dayEvents.length > 0 ? { color: dayEvents[0].color } : { color: isToday ? '#FF6B00' : '#9ca3af' }}
-                  >
-                    {monthName.substring(0, 3).toUpperCase()} {day}
-                  </div>
-                  <div className="flex-1 flex flex-col gap-1 overflow-y-auto">
-                    {dayEvents.map(e => (
-                      <div key={e.id} onClick={() => setEventDrawer({ isOpen: true, event: { ...e }})} className="text-[10px] md:text-xs px-1 md:px-2 py-0.5 md:py-1 rounded font-bold text-white cursor-pointer truncate shadow-sm hover:opacity-80" style={{ backgroundColor: e.color }}>
-                        {e.title}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
 
-          <div className="flex justify-center items-center gap-3 mt-6">
+          <div className="flex justify-center items-center gap-3 mb-6">
             <button
               onClick={() => {
                 if (viewMonth === 0) {
@@ -780,6 +751,40 @@ export default function App() {
             >
               &gt;
             </button>
+          </div>
+          
+          <div className="grid grid-cols-7 gap-2 md:gap-4">
+            {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(d => (
+              <div key={d} className="text-center font-bold text-gray-400 uppercase text-[10px] md:text-xs tracking-widest">{d}</div>
+            ))}
+            {emptyDays.map(empty => (
+              <div key={`empty-${empty}`} className="min-h-[80px] md:min-h-[120px] bg-gray-100/50 rounded border border-transparent" />
+            ))}
+            {daysInMonth.map(day => {
+              const dateStr = `${viewYear}-${(viewMonth + 1).toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+              const dayEvents = events.filter(e => e.date === dateStr);
+              const targetDate = new Date(viewYear, viewMonth, day);
+              const isToday = targetDate.getTime() === currentDate.getTime();
+              
+              return (
+                <div key={day} className={`min-h-[80px] md:min-h-[120px] bg-white border p-1 md:p-2 rounded flex flex-col shadow-sm transition-all hover:shadow-md ${isToday ? 'border-[#FF6B00] ring-1 ring-[#FF6B00]' : 'border-gray-200'}`}>
+                  <div 
+                    onClick={() => setEventDrawer({ isOpen: true, event: { id: Date.now(), title: 'Novo Evento', date: dateStr, type: 'Evento Normal', description: '', color: '#3a71ba' }})}
+                    className="cursor-pointer text-right text-xs md:text-sm font-bold mb-1 md:mb-2 p-1 rounded hover:bg-gray-50"
+                    style={dayEvents.length > 0 ? { color: dayEvents[0].color } : { color: isToday ? '#FF6B00' : '#9ca3af' }}
+                  >
+                    {monthName.substring(0, 3).toUpperCase()} {day}
+                  </div>
+                  <div className="flex-1 flex flex-col gap-1 overflow-y-auto">
+                    {dayEvents.map(e => (
+                      <div key={e.id} onClick={() => setEventDrawer({ isOpen: true, event: { ...e }})} className="text-[10px] md:text-xs px-1 md:px-2 py-0.5 md:py-1 rounded font-bold text-white cursor-pointer truncate shadow-sm hover:opacity-80" style={{ backgroundColor: e.color }}>
+                        {e.title}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
